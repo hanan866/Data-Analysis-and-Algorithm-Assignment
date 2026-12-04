@@ -5,6 +5,7 @@
 #include "models.h"
 #include "conflicts.h"
 #include "scheduler.h"
+#include "validation.h"
 
 using namespace std;
 
@@ -27,8 +28,8 @@ int main() {
     };
 
     vector<Room> rooms = {
-    {1, "Room A", 2},
-    {2, "Room B", 2}
+    {1, "Room A", 10},
+    {2, "Room B", 10}
 };
 
     vector<TimeSlot> slots = {
@@ -61,9 +62,17 @@ int main() {
     cout << "\nRunning backtracking scheduler...\n";
 
     if (scheduleCourses(courses, slots, rooms, assignments)) {
-        cout << "All courses scheduled successfully!\n";
-        printTimetable(courses, slots, rooms, assignments);
+    cout << "All courses scheduled successfully!\n";
+    printTimetable(courses, slots, rooms, assignments);
+
+    cout << "\nRunning independent timetable validation...\n";
+
+    if (validateSchedule(courses, rooms, slots, assignments)) {
+        cout << "The generated timetable passed all tests.\n";
     } else {
+        cout << "The generated timetable contains errors.\n";
+    }
+} else {
         cout << "No valid timetable found with the available "
              << "rooms and time slots.\n";
     }
