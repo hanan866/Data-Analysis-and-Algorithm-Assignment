@@ -16,6 +16,12 @@ inline bool validateSchedule(
     const vector<TimeSlot>& slots,
     const vector<Assignment>& assignments
 ) {
+    // Reject empty input datasets.
+    if (courses.empty() || rooms.empty() || slots.empty()) {
+        cout << "Validation failed: Input dataset is empty.\n";
+        return false;
+    }
+
     // Every course must have exactly one assignment.
     if (assignments.size() != courses.size()) {
         cout << "Validation failed: Not every course is scheduled exactly once.\n";
@@ -29,6 +35,7 @@ inline bool validateSchedule(
         const Room* room = nullptr;
         bool slotExists = false;
 
+        // Find the assigned course.
         for (const Course& c : courses) {
             if (c.id == a.courseId) {
                 course = &c;
@@ -36,6 +43,7 @@ inline bool validateSchedule(
             }
         }
 
+        // Find the assigned room.
         for (const Room& r : rooms) {
             if (r.id == a.roomId) {
                 room = &r;
@@ -43,6 +51,7 @@ inline bool validateSchedule(
             }
         }
 
+        // Check whether the time slot exists.
         for (const TimeSlot& s : slots) {
             if (s.id == a.timeSlotId) {
                 slotExists = true;
@@ -55,26 +64,30 @@ inline bool validateSchedule(
             return false;
         }
 
+        // Check room capacity.
         if (static_cast<int>(course->studentIds.size()) > room->capacity) {
             cout << "Validation failed: Room capacity exceeded.\n";
             return false;
         }
 
-        // Check for duplicate assignments and scheduling conflicts.
+        // Check duplicate assignments and scheduling conflicts.
         for (size_t j = i + 1; j < assignments.size(); ++j) {
             const Assignment& other = assignments[j];
 
+            // A course cannot be scheduled more than once.
             if (a.courseId == other.courseId) {
                 cout << "Validation failed: A course is scheduled more than once.\n";
                 return false;
             }
 
+            // A room cannot host two exams at the same time.
             if (a.timeSlotId == other.timeSlotId &&
                 a.roomId == other.roomId) {
                 cout << "Validation failed: Room double-booking detected.\n";
                 return false;
             }
 
+            // Courses sharing students cannot run simultaneously.
             if (a.timeSlotId == other.timeSlotId) {
                 const Course* otherCourse = nullptr;
 
