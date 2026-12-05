@@ -6,6 +6,7 @@
 #include "input.h"
 #include "conflicts.h"
 #include "scheduler.h"
+#include "validation.h"
 
 using namespace std;
 
@@ -32,45 +33,39 @@ int main() {
     displayCourses(courses);
     displayRooms(rooms);
     displayTimeSlots(slots);
+
     cout << "\n========== INPUT VALIDATION ==========\n";
 
-// Test Course ID
-cout << "Course ID 101: "
-     << (isValidCourseID(101, courses) ? "Valid" : "Invalid") << endl;
+    cout << "Course ID 101: "
+         << (isValidCourseID(101, courses) ? "Valid" : "Invalid") << endl;
 
-cout << "Course ID 999: "
-     << (isValidCourseID(999, courses) ? "Valid" : "Invalid") << endl;
+    cout << "Course ID 999: "
+         << (isValidCourseID(999, courses) ? "Valid" : "Invalid") << endl;
 
-// Test Student ID
-cout << "Student ID 1: "
-     << (isValidStudentID(1, students) ? "Valid" : "Invalid") << endl;
+    cout << "Student ID 1: "
+         << (isValidStudentID(1, students) ? "Valid" : "Invalid") << endl;
 
-cout << "Student ID 999: "
-     << (isValidStudentID(999, students) ? "Valid" : "Invalid") << endl;
+    cout << "Student ID 999: "
+         << (isValidStudentID(999, students) ? "Valid" : "Invalid") << endl;
 
-// Test Room ID
-cout << "Room ID 1: "
-     << (isValidRoomID(1, rooms) ? "Valid" : "Invalid") << endl;
+    cout << "Room ID 1: "
+         << (isValidRoomID(1, rooms) ? "Valid" : "Invalid") << endl;
 
-cout << "Room ID 999: "
-     << (isValidRoomID(999, rooms) ? "Valid" : "Invalid") << endl;
+    cout << "Room ID 999: "
+         << (isValidRoomID(999, rooms) ? "Valid" : "Invalid") << endl;
 
-// Test Time Slot ID
-cout << "Time Slot ID 1: "
-     << (isValidTimeSlotID(1, slots) ? "Valid" : "Invalid") << endl;
+    cout << "Time Slot ID 1: "
+         << (isValidTimeSlotID(1, slots) ? "Valid" : "Invalid") << endl;
 
-cout << "Time Slot ID 999: "
-     << (isValidTimeSlotID(999, slots) ? "Valid" : "Invalid") << endl;
+    cout << "Time Slot ID 999: "
+         << (isValidTimeSlotID(999, slots) ? "Valid" : "Invalid") << endl;
 
     // Check course conflicts
     cout << "\n========== COURSE CONFLICTS ==========\n";
 
     for (size_t i = 0; i < courses.size(); ++i) {
-
         for (size_t j = i + 1; j < courses.size(); ++j) {
-
             if (haveConflict(courses[i], courses[j])) {
-
                 cout << courses[i].name
                      << " conflicts with "
                      << courses[j].name << '\n';
@@ -88,6 +83,14 @@ cout << "Time Slot ID 999: "
         cout << "All courses scheduled successfully!\n";
 
         printTimetable(courses, slots, rooms, assignments);
+
+        cout << "\nRunning independent timetable validation...\n";
+
+        if (validateSchedule(courses, rooms, slots, assignments)) {
+            cout << "The generated timetable passed all tests.\n";
+        } else {
+            cout << "The generated timetable contains errors.\n";
+        }
 
     } else {
 
